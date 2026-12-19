@@ -1,0 +1,50 @@
+base/ratio_corr_median                        0.3411097792911505
+base/H_mean                                   0.019921764335595074
+prior/ratio_corr_median                       0.3887309073578898
+prior/H_mean                                  0.010514176590368152
+post/ratio_corr_median                        0.3908133913240101
+post/H_mean                                   0.010053044893720654
+unif/ratio_corr_median                        0.38072019784543
+unif/H_mean                                   0.01071111364653916
+paired/ratio_corr_median                      0.35667715991540183
+paired/H_mean                                 0.020511316868942232
+prior/H_reduction(median,CI)                  (0.4431560953487774, 0.41100302395252164, 0.5030040238725865)
+post/H_reduction(median,CI)                   (0.45532536142107005, 0.4349966546004943, 0.49700999102458954)
+unif/H_reduction(median,CI)                   (0.4313060725251167, 0.41208191396507987, 0.46052278665114466)
+paired/H_reduction(median,CI)                 (-0.012401618636853962, -0.0705401726090551, 0.009990031000441046)
+C1_prior_reduction>=0.10_and_CI>0             True
+C2a_post_red<=0.7*prior_red                   False
+C2b_(prior-post)_reduction(median,CI)         (-0.02017916601105796, -0.03125000873040018, 0.005994032847996933)
+C2b_CI_excludes_0                             False
+C2c_unif_closer_to_prior_than_post            True
+base/FD_dino_late                             890.9281099382065
+prior/FD_dino_late                            855.8782972435051
+post/FD_dino_late                             851.4581517804154
+unif/FD_dino_late                             884.8530158012225
+paired/FD_dino_late                           907.9527191902714
+C3a_FD_post/prior(point,CI)                   (0.9948355444023694, 0.9425106549888299, 1.0598224444141375)
+C3a_pass(<=1.05)                              True
+base/clip                                     0.2950333176801602
+base/subj                                     0.7045296182235082
+base/motion                                   0.3303631395101547
+base/div                                      0.7474330241481463
+prior/clip                                    0.29562319566806156
+prior/subj                                    0.6983031431833903
+prior/motion                                  0.33679294399917126
+prior/div                                     0.714823130518198
+post/clip                                     0.2952962915102641
+post/subj                                     0.6970590241253376
+post/motion                                   0.32415241996447247
+post/div                                      0.6851333876450857
+unif/clip                                     0.29637401054302853
+unif/subj                                     0.6968619475762049
+unif/motion                                   0.3247519824653864
+unif/div                                      0.7085765910645326
+paired/clip                                   0.2950330078601837
+paired/subj                                   0.7042545241614183
+paired/motion                                 0.3274282303949197
+paired/div                                    0.7637465198834738
+C3b_clip_post-prior(median,CI)                (-0.00018770992755889893, -0.0021957043558359147, 0.001049339771270752)
+C3b_pass(>=-0.005)                            True
+C4_div_post-prior(median,CI)                  (-0.02812349796295166, -0.04886883497238159, -0.015202224254608154)
+C4_pass                                       False

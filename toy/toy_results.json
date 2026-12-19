@@ -1,0 +1,184 @@
+{
+ "d2/label/true": {
+  "on_manifold": 1.0,
+  "modes_hit": 8,
+  "mode_TV": 0.032000000000000015,
+  "var_ratio": 0.9898202158283027,
+  "mmd2": 0.001469169489684563
+ },
+ "d2/label/prior": {
+  "on_manifold": 0.0,
+  "modes_hit": 0,
+  "mode_TV": 0.5,
+  "var_ratio": 0.010617829540809502,
+  "mmd2": 0.5902270271161008
+ },
+ "d2/label/post_exact/K8": {
+  "on_manifold": 0.984,
+  "modes_hit": 8,
+  "mode_TV": 0.01778455284552847,
+  "var_ratio": 0.8205311151451388,
+  "mmd2": 0.0059524919817760535
+ },
+ "d2/label/post_tweedie/K8": {
+  "on_manifold": 0.952,
+  "modes_hit": 8,
+  "mode_TV": 0.027310924369747906,
+  "var_ratio": 0.8145212456242189,
+  "mmd2": 0.0053712724295192915
+ },
+ "d2/label/post_tweedie/K2": {
+  "on_manifold": 0.0,
+  "modes_hit": 0,
+  "mode_TV": 0.5,
+  "var_ratio": 0.21280456719159863,
+  "mmd2": 0.2797266167290735
+ },
+ "d2/obs/prior": {
+  "on_manifold": 0.922,
+  "modes_hit": 2,
+  "mode_TV": 0.7489154013015185,
+  "var_ratio": 0.7226991431004653,
+  "mmd2": 0.0888037629631262
+ },
+ "d2/obs/post_exact/K8": {
+  "on_manifold": 1.0,
+  "modes_hit": 8,
+  "mode_TV": 0.05150000000000001,
+  "var_ratio": 0.9671968757756015,
+  "mmd2": 0.0020615380307519304
+ },
+ "d2/obs/post_tweedie/K8": {
+  "on_manifold": 0.991,
+  "modes_hit": 8,
+  "mode_TV": 0.13483854692230074,
+  "var_ratio": 0.921731430669519,
+  "mmd2": 0.0044386493939304605
+ },
+ "d2/obs/post_tweedie/K2": {
+  "on_manifold": 0.8945,
+  "modes_hit": 6,
+  "mode_TV": 0.25034935718278367,
+  "var_ratio": 0.8042605378699118,
+  "mmd2": 0.03855104362068007
+ },
+ "d2/full/prior": {
+  "on_manifold": 0.0,
+  "modes_hit": 0,
+  "mode_TV": 0.5,
+  "var_ratio": 1.2271218050684759e-07,
+  "mmd2": 0.616280107407635
+ },
+ "d2/full/post_exact/K8": {
+  "on_manifold": 0.7955,
+  "modes_hit": 8,
+  "mode_TV": 0.028598365807668134,
+  "var_ratio": 0.8070709093535225,
+  "mmd2": 0.006823977292467531
+ },
+ "d2/full/post_tweedie/K8": {
+  "on_manifold": 0.803,
+  "modes_hit": 8,
+  "mode_TV": 0.03611457036114569,
+  "var_ratio": 0.8045243288057846,
+  "mmd2": 0.007382627212689008
+ },
+ "d2/full/post_tweedie/K2": {
+  "on_manifold": 0.1715,
+  "modes_hit": 0,
+  "mode_TV": 0.04810495626822158,
+  "var_ratio": 0.3236454885280543,
+  "mmd2": 0.17823189756551583
+ },
+ "d16/label/true": {
+  "on_manifold": 1.0,
+  "modes_hit": 8,
+  "mode_TV": 0.01950000000000001,
+  "var_ratio": 0.9809200418627751,
+  "mmd2": 0.0005229497076720824
+ },
+ "d16/label/prior": {
+  "on_manifold": 0.775,
+  "modes_hit": 5,
+  "mode_TV": 0.4317741935483871,
+  "var_ratio": 0.08768608684831038,
+  "mmd2": 0.3526470694362249
+ },
+ "d16/label/post_exact/K8": {
+  "on_manifold": 1.0,
+  "modes_hit": 8,
+  "mode_TV": 0.0325,
+  "var_ratio": 0.6140753206229084,
+  "mmd2": 0.026460847786229702
+ },
+ "d16/label/post_tweedie/K8": {
+  "on_manifold": 1.0,
+  "modes_hit": 8,
+  "mode_TV": 0.021500000000000012,
+  "var_ratio": 0.6072058092452013,
+  "mmd2": 0.029018597306753713
+ },
+ "d16/label/post_tweedie/K2": {
+  "on_manifold": 0.995,
+  "modes_hit": 8,
+  "mode_TV": 0.160678391959799,
+  "var_ratio": 0.20155513582131146,
+  "mmd2": 0.22597054085973012
+ },
+ "d16/obs/prior": {
+  "on_manifold": 1.0,
+  "modes_hit": 8,
+  "mode_TV": 0.2595,
+  "var_ratio": 0.7757573004646123,
+  "mmd2": 0.024872316498803504
+ },
+ "d16/obs/post_exact/K8": {
+  "on_manifold": 1.0,
+  "modes_hit": 8,
+  "mode_TV": 0.02750000000000001,
+  "var_ratio": 0.9745924302091779,
+  "mmd2": 0.0007224072862188624
+ },
+ "d16/obs/post_tweedie/K8": {
+  "on_manifold": 1.0,
+  "modes_hit": 8,
+  "mode_TV": 0.1185,
+  "var_ratio": 0.9010011665982068,
+  "mmd2": 0.007004057945697806
+ },
+ "d16/obs/post_tweedie/K2": {
+  "on_manifold": 1.0,
+  "modes_hit": 8,
+  "mode_TV": 0.15949999999999998,
+  "var_ratio": 0.8648479981338667,
+  "mmd2": 0.013484902810636523
+ },
+ "d16/full/prior": {
+  "on_manifold": 1.0,
+  "modes_hit": 1,
+  "mode_TV": 0.875,
+  "var_ratio": 9.900585477852916e-07,
+  "mmd2": 0.4903912872046784
+ },
+ "d16/full/post_exact/K8": {
+  "on_manifold": 1.0,
+  "modes_hit": 8,
+  "mode_TV": 0.057499999999999996,
+  "var_ratio": 0.598771441695317,
+  "mmd2": 0.032798371297031115
+ },
+ "d16/full/post_tweedie/K8": {
+  "on_manifold": 1.0,
+  "modes_hit": 8,
+  "mode_TV": 0.0495,
+  "var_ratio": 0.5843976554921478,
+  "mmd2": 0.03513674587758908
+ },
+ "d16/full/post_tweedie/K2": {
+  "on_manifold": 0.9995,
+  "modes_hit": 8,
+  "mode_TV": 0.21579539769884942,
+  "var_ratio": 0.2301652063384564,
+  "mmd2": 0.19729929809212454
+ }
+}
