@@ -31,12 +31,25 @@ if ddp:
 else:
     rank, ws_ = 0, 1
 dev = torch.device('cuda', int(os.environ.get('LOCAL_RANK', 0))); torch.cuda.set_device(dev)
-random.seed(a.seed * 100 + rank); torch.manual_seed(a.seed * 100 + rank)
+random.seed(a.seed); torch.manual_seed(a.seed)          # identical LoRA init on every rank
 cfg, m, sm = P.build(dev, lora=True)
 gen = m.generator
 for n_, p_ in gen.named_parameters(): p_.requires_grad_('lora_' in n_)
 params = [p_ for p_ in gen.parameters() if p_.requires_grad]
 for p_ in params: p_.data = p_.data.float()   # fp32 master LoRA weights; autocast handles bf16 matmuls
+
+def sync_diff():
+    """max over parameters of |p - p_rank0| (0 when replicas agree)"""
+    if not ddp: return 0.0
+    mx = torch.zeros((), device=dev)
+    for p_ in params:
+        ref = p_.data.clone(); dist.broadcast(ref, 0); mx = torch.maximum(mx, (p_.data - ref).abs().max())
+    dist.all_reduce(mx, op=dist.ReduceOp.MAX); return float(mx)
+if ddp:
+    for p_ in params: dist.broadcast(p_.data, 0)
+d0 = sync_diff(); assert d0 == 0.0, d0
+if rank == 0: print('LoRA replicas identical at init:', d0, 'n_params', sum(p_.numel() for p_ in params), flush=True)
+random.seed(a.seed * 100 + rank + 1); torch.manual_seed(a.seed * 100 + rank + 1)   # per-rank rollout noise
 opt = torch.optim.AdamW(params, lr=a.lr, betas=(cfg.beta1, cfg.beta2))
 B = int(sm.num_frame_per_block); steps = list(sm.inference_pipeline.denoising_step_list); FSL = sm.frame_seq_length
 deltas = [int(x) for x in a.deltas.split(',')] if a.arm in ('post', 'unif') else [0]
@@ -59,6 +72,7 @@ def new_cache(first, cond, wstart, teacher):
     sm._finalize_relative_sink_capture(kv)
     return kv, ca
 
+it_counter = [0]
 def train_sample(gt60, cond):
     T = gt60.shape[1]
     wstart = random.choice(list(range(0, T - a.W + 1, B)))
@@ -87,8 +101,16 @@ def train_sample(gt60, cond):
                 P.teacher_mode(sm, False)
                 V = torch.stack(vs)
                 if a.arm == 'post':
-                    lw = torch.stack([-0.5 * ((x_ + v_) ** 2).sum() for v_, x_ in zip(vs, xs)])
+                    # Tweedie likelihood of the student's state under candidate k, in fp32:
+                    # eps_hat = x_t + (1 - sigma) v with sigma recovered from x0_hat = x_t - sigma v
+                    xt = noisy.float(); sc = sm.scheduler
+                    sig = float(sc.sigmas[(sc.timesteps.to(dev) - float(t)).abs().argmin()])   # exact sigma of this step
+                    lw = []
+                    for v_ in vs:
+                        lw.append(-0.5 * ((xt + (1.0 - sig) * v_) ** 2).sum())
+                    lw = torch.stack(lw)
                     w = torch.softmax(lw, 0)
+                    if it_counter[0] < 4: print('SNIS step', si, 't', float(t), 'sigma', sig, 'ess', float(1.0 / (w ** 2).sum()), flush=True); it_counter[0] += 1
                 else:
                     w = torch.full((len(vs),), 1.0 / len(vs), device=dev)
                 target = (w.view(-1, *[1] * (V.dim() - 1)) * V).sum(0)
@@ -161,7 +183,8 @@ for it in range(1, a.iters + 1):
             dist.all_reduce(p_.grad); p_.grad /= ws_
     gn = torch.nn.utils.clip_grad_norm_(params, float(cfg.get('max_grad_norm_generator', 10.0)))
     opt.step()
-    r = dict(it=it, rank=rank, sec=time.time() - t_it, gnorm=float(gn), mem=torch.cuda.max_memory_allocated() / 2**30,
+    sd_ = sync_diff() if (it == 1 or it % 50 == 0) else None
+    r = dict(it=it, rank=rank, sync_diff=sd_, sec=time.time() - t_it, gnorm=float(gn), mem=torch.cuda.max_memory_allocated() / 2**30,
              loss=float(np.mean([s['loss'] for s in recs])),
              ess=float(np.mean([e for s in recs for e in s['ess']])), wmax=float(np.mean([e for s in recs for e in s['wmax']])),
              s_rms=float(np.mean([e for s in recs for e in s['s_rms']])),

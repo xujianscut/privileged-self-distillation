@@ -5,6 +5,7 @@ p = argparse.ArgumentParser()
 p.add_argument('--data', required=True); p.add_argument('--lists', required=True); p.add_argument('--out', required=True)
 p.add_argument('--lora_path', default=''); p.add_argument('--seeds', type=int, default=3)
 p.add_argument('--c0', type=int, default=5); p.add_argument('--c1', type=int, default=18)
+p.add_argument('--n', type=int, default=0)
 a = p.parse_args()
 a.data, a.out = os.path.abspath(a.data), os.path.abspath(a.out); lists = [os.path.abspath(x) for x in a.lists.split(',')]
 if a.lora_path: a.lora_path = os.path.abspath(a.lora_path)
@@ -15,6 +16,7 @@ cfg, m, sm = P.build(dev, lora=bool(a.lora_path), lora_state=ls)
 gen = m.generator.eval(); B = int(sm.num_frame_per_block); steps = list(sm.inference_pipeline.denoising_step_list); FSL = sm.frame_seq_length
 files = [l.strip() for L in lists for l in open(L) if l.strip()]
 files = sorted(set(files))
+if a.n: files = files[:a.n]
 def predict(chunks, cond, c, seeds):
     """chunks: list of [1,B,...] clean context chunks for positions 0..c-1. returns [S,B,16,60,104] samples of chunk c"""
     sm.reset_state()
@@ -58,8 +60,10 @@ for vi, f in enumerate(files):
             XG = predict(G[:c], cond, c, a.seeds)
             Xc = G[:c - 3] + [ot[:, (c - 3) * B:(c - 2) * B], ot[:, (c - 2) * B:(c - 1) * B], G[c - 1]]
             XX = predict(Xc, cond, c, a.seeds)
-            eg, eg1, eg2 = es(XG, y); ex, ex1, ex2 = es(XX, y)
-            rows.append(dict(video=f, chunk=c, esG=eg, errG=eg1, sprG=eg2, esX=ex, errX=ex1, sprX=ex2))
+            XR = G[:c - 1] + [ot[:, (c - 1) * B:c * B]]          # positive control: swap the most recent chunk only
+            XRr = predict(XR, cond, c, a.seeds)
+            eg, eg1, eg2 = es(XG, y); ex, ex1, ex2 = es(XX, y); er, er1, er2 = es(XRr, y)
+            rows.append(dict(video=f, chunk=c, esG=eg, errG=eg1, sprG=eg2, esX=ex, errX=ex1, sprX=ex2, esR=er, errR=er1, sprR=er2))
     json.dump(rows, open(os.path.join(a.out, 'harm_rows.json'), 'w'))
     r = [x for x in rows if x['video'] == f]
     print(f'[{vi}] {f} {time.time()-t_:.0f}s esG {np.mean([x["esG"] for x in r]):.4f} U {np.mean([x["esX"]-x["esG"] for x in r]):.4f}', flush=True)

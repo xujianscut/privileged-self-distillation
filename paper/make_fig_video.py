@@ -1,26 +1,35 @@
-import os, json, numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+"""Fig. 2 of the revised paper. Run make_table2.py first. usage: python paper/make_fig_video.py (from privsd/)"""
+import json, os, numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 plt.rcParams.update({'font.size': 8, 'font.family': 'serif', 'pdf.fonttype': 42})
-P = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..') + '/'; o = json.load(open(P + 'results/numbers.json'))
-r1 = json.load(open(P + 'results/rows_base.json')); V = sorted({r['video'] for r in r1}); assert len(V) == 16
-fig, ax = plt.subplots(1, 2, figsize=(7.0, 2.3), gridspec_kw=dict(width_ratios=[1, 1.25]))
+RV = 'results/rev'; o = json.load(open(f'{RV}/numbers.json'))
+fig, ax = plt.subplots(1, 2, figsize=(7.0, 2.4), gridspec_kw=dict(width_ratios=[1, 1.2]))
 a = ax[0]
-for s in range(4):
-    pv = np.array([np.median([r['ratio_corr'] for r in r1 if r['video'] == v and r['step'] == s]) for v in V])
-    tl = np.array([int(v[:3]) < 10 for v in V])
-    xs = s + np.linspace(-.18, .18, len(pv))
-    a.scatter(xs[tl], pv[tl], s=9, c='C0', label='time-lapse' if s == 0 else None)
-    a.scatter(xs[~tl], pv[~tl], s=9, c='C1', marker='^', label='talking face' if s == 0 else None)
-    a.plot([s - .25, s + .25], [np.median(pv)] * 2, c='k', lw=1.2)
-a.axhline(0, c='gray', lw=.5); a.set_xticks(range(4)); a.set_xticklabels(['1 (t=1000)', '2 (750)', '3 (500)', '4 (250)'])
-a.set_xlabel('denoising step'); a.set_ylabel(r'$\|\hat b\| / \|s\|$'); a.set_ylim(0, 1); a.legend(frameon=False, loc='lower right', fontsize=7)
-a.set_title('(a) prior-averaging bias before training', fontsize=8)
+for st, c, m, dx in [('set1', 'C0', 'o', -.12), ('set2', 'C1', '^', .12)]:
+    R = json.load(open(f'{RV}/fixed/base/{st}/fixed_rows.json')); V = sorted({r['video'] for r in R}); assert len(V) == 16
+    for s in range(4):
+        pv = np.array([np.median([r['proj_old'] for r in R if r['video'] == v and r['step'] == s]) for v in V])
+        assert abs(np.median(pv) - o[f'bias_{st}']['proj_old_by_step'][s]) < 1e-9
+        xs = s + dx + np.linspace(-.07, .07, len(pv))
+        a.scatter(xs, pv, s=7, c=c, marker=m, label=('clip set 1' if st == 'set1' else 'clip set 2') if s == 0 else None)
+        a.plot([s + dx - .09, s + dx + .09], [np.median(pv)] * 2, c='k', lw=1.2)
+a.axhline(0, c='gray', lw=.5); a.set_xticks(range(4))
+a.set_xticklabels([r'1 ($\sigma$=1)', '2 (.94)', '3 (.83)', '4 (.63)'])
+a.set_xlabel('denoising step'); a.set_ylabel(r'$\langle \bar d, s\rangle / \|s\|^2$'); a.set_ylim(0, 1.05)
+a.legend(frameon=False, loc='lower right', fontsize=7)
+a.set_title('(a) share of the correction along the prior average', fontsize=8)
 a = ax[1]
-lab = dict(prior='unpaired (OPSD-V)', post='unpaired + SNIS', unif='unpaired + uniform', paired='paired, $t$=60', P8='paired, $t$=60, 8$\\times$lr', P8n='paired, $t$=250, 8$\\times$lr')
-mk = dict(prior=('C3', 'o'), post=('C3', 's'), unif=('C3', 'D'), paired=('C0', 'o'), P8=('C0', 's'), P8n=('C0', 'D'))
-for k in lab:
-    h = np.array(o[k]['H_red']) * 100; x = o['dW'][k]; c, m = mk[k]
-    a.errorbar(x, h[0], yerr=[[h[0] - h[1]], [h[2] - h[0]]], fmt=m, c=c, ms=4, capsize=2, lw=.8, label=lab[k])
-a.set_xscale('log'); a.axhline(0, c='gray', lw=.5); a.set_xlabel(r'weight change $\|\Delta W\|_F$'); a.set_ylabel('drop in history sensitivity (%)')
-a.set_xlim(.25, 30); a.set_ylim(-10, 60); a.legend(frameon=False, fontsize=6.3, loc='center left', bbox_to_anchor=(1.0, .5))
-a.set_title('(b) forgetting after 200 iterations', fontsize=8)
-os.makedirs('figs', exist_ok=True); plt.tight_layout(pad=.3); plt.savefig('figs/fig_video.pdf', dpi=300)
+M = [('release', 'released OPSD-V'), ('prior', 'unpaired (recipe)'), ('post', '+ SNIS weights'), ('unif', '+ uniform weights'),
+     ('prior8_150', r'unpaired, 8$\times$lr'), ('P8_150', r'paired, 8$\times$lr')]
+M = [(k, l) for k, l in M if k in o and 'fixed_set2' in o[k]]
+assert len(M) >= 4, M
+y = np.arange(len(M))[::-1]
+for (k, l), yy in zip(M, y):
+    for key, dy, c, lab in [('H_old', .14, 'C3', 'older chunks'), ('H_rec', -.14, 'C0', 'most recent chunk')]:
+        h = np.array(o[k]['fixed_set2'][key]) * 100
+        a.errorbar(h[0], yy + dy, xerr=[[h[0] - h[1]], [h[2] - h[0]]], fmt='o', c=c, ms=3.5, capsize=2, lw=.8,
+                   label=lab if k == M[0][0] else None)
+a.set_yticks(y); a.set_yticklabels([l for _, l in M]); a.axvline(0, c='gray', lw=.5)
+a.set_xlabel('drop in history sensitivity on fixed inputs (%)'); a.set_xlim(-5, 100); a.set_ylim(-1.5, len(M) - .5); a.legend(frameon=False, fontsize=6.5, loc='lower right', title='swapped:', title_fontsize=6.5)
+a.set_title('(b) sensitivity after training', fontsize=8)
+plt.tight_layout(pad=.3); plt.savefig('paper/figs/fig_video.pdf', dpi=300)
+print('ok', [k for k, _ in M])
